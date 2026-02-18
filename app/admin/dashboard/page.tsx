@@ -1,20 +1,16 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { auth, db } from "@/lib/firebase";
-import { collection, getDocs, query, orderBy, limit } from "firebase/firestore";
+import { db } from "@/lib/firebase";
+import { collection, getDocs } from "firebase/firestore";
 import Link from "next/link";
 import { Plus } from "lucide-react";
-import { useRouter } from "next/navigation";
 
 export default function DashboardPage() {
     const [stats, setStats] = useState({ projects: 0, blogs: 0 });
-    const router = useRouter();
 
     useEffect(() => {
         const fetchStats = async () => {
-            // In a real app complexity, we might want dedicated counters or server aggregation
-            // For now, just fetching size is okay for small scale
             const projectsSnap = await getDocs(collection(db, "projects"));
             const blogsSnap = await getDocs(collection(db, "posts"));
             setStats({ projects: projectsSnap.size, blogs: blogsSnap.size });
@@ -22,11 +18,6 @@ export default function DashboardPage() {
 
         fetchStats();
     }, []);
-
-    const handleLogout = async () => {
-        await auth.signOut();
-        router.push("/admin/login");
-    };
 
     return (
         <div className="p-8">

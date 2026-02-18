@@ -1,53 +1,21 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { onAuthStateChanged, User } from "firebase/auth";
-import { auth } from "@/lib/firebase";
 import { useRouter, usePathname } from "next/navigation";
-import { Loader2, List, FileText, LogOut } from "lucide-react";
+import { List, FileText, LogOut } from "lucide-react";
 import Link from "next/link";
+import { logout } from "@/lib/auth-actions";
 
 export default function AdminLayout({
     children,
 }: {
     children: React.ReactNode;
 }) {
-    const [user, setUser] = useState<User | null>(null);
-    const [loading, setLoading] = useState(true);
     const router = useRouter();
     const pathname = usePathname();
 
-    useEffect(() => {
-        const unsubscribe = onAuthStateChanged(auth, (user) => {
-            if (user) {
-                setUser(user);
-                if (pathname === "/admin/login") {
-                    router.push("/admin/dashboard");
-                }
-            } else {
-                setUser(null);
-                if (pathname !== "/admin/login") {
-                    router.push("/admin/login");
-                }
-            }
-            setLoading(false);
-        });
-
-        return () => unsubscribe();
-    }, [router, pathname]);
-
     const handleLogout = async () => {
-        await auth.signOut();
-        router.push("/admin/login");
+        await logout();
     };
-
-    if (loading) {
-        return (
-            <div className="min-h-screen flex items-center justify-center bg-gray-50">
-                <Loader2 className="w-8 h-8 animate-spin text-brand-blue" />
-            </div>
-        );
-    }
 
     // Don't show sidebar on login page
     if (pathname === "/admin/login") {
