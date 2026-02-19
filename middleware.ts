@@ -1,8 +1,8 @@
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
 
-export function proxy(request: NextRequest) {
-    const session = request.cookies.get("admin_session");
+export function middleware(request: NextRequest) {
+    const session = request.cookies.get("__session");
     const isLoginPage = request.nextUrl.pathname === "/admin/login";
     const isAdminRoute = request.nextUrl.pathname.startsWith("/admin");
 
